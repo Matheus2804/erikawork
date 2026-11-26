@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workplace Talk · Conversation Cards</title>
+<style>
+:root{
+  --ink:#1b1740; --indigo:#352779; --blue:#4E83CE; --sky:#5FBDDF; --lilac:#B4A3D3; --slate:#33546F;
+  --bg:#f3f4fa; --card:#ffffff; --line:#e1e3f0; --muted:#6a6f8c; --ok:#1fa67a; --bad:#d9475c;
+  --radius:18px; --shadow:0 8px 28px rgba(27,23,64,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font:inherit}
+
+/* ---------- Header ---------- */
+header{
+  background:
+    linear-gradient(135deg,rgba(27,23,64,.97),rgba(53,39,121,.95) 55%,rgba(51,84,111,.95)),
+    var(--indigo);
+  color:#fff;position:relative;overflow:hidden;padding:34px 20px 70px;
+}
+header::before,header::after{content:"";position:absolute;border-radius:22px;opacity:.14;transform:rotate(18deg)}
+header::before{width:220px;height:220px;right:-50px;top:-60px;background:var(--sky)}
+header::after{width:150px;height:150px;right:130px;bottom:-70px;background:var(--lilac)}
+.wrap{max-width:1080px;margin:0 auto;position:relative;z-index:1}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{display:grid;grid-template-columns:repeat(3,12px);gap:4px}
+.mark i{width:12px;height:12px;border-radius:3px;background:var(--sky)}
+.mark i:nth-child(2){background:var(--blue)} .mark i:nth-child(3){background:var(--lilac)}
+.mark i:nth-child(4){background:var(--lilac)} .mark i:nth-child(5){background:var(--sky)} .mark i:nth-child(6){background:var(--blue)}
+.brand b{letter-spacing:.14em;font-size:.8rem;text-transform:uppercase;opacity:.9}
+.xp{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:999px;font-weight:600;font-size:.9rem}
+.xp.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.15);background:rgba(95,189,223,.45)}}
+h1{font-size:clamp(2rem,5vw,3.2rem);margin:22px 0 6px;line-height:1.1;letter-spacing:-.02em}
+h1 span{color:var(--sky)}
+header p.sub{margin:0;max-width:640px;opacity:.88;font-size:1.05rem}
+.industries{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.industries span{font-size:.78rem;padding:4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08)}
+
+/* ---------- Nav ---------- */
+nav{position:sticky;top:0;z-index:20;background:rgba(243,244,250,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 16px}
+nav button{white-space:nowrap;padding:9px 18px;border-radius:999px;font-weight:600;color:var(--slate);transition:.2s}
+nav button:hover{background:#e6e8f5}
+nav button.on{background:var(--indigo);color:#fff;box-shadow:0 4px 14px rgba(53,39,121,.35)}
+
+main{max-width:1080px;margin:-36px auto 60px;padding:0 16px;position:relative;z-index:2}
+.panel{display:none;animation:fade .35s}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.box{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;border:1px solid var(--line)}
+.box + .box{margin-top:20px}
+h2{margin:0 0 4px;font-size:1.5rem}
+.lead{color:var(--muted);margin:0 0 18px}
+
+/* ---------- Controls ---------- */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.chip{padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:.88rem;font-weight:600;color:var(--slate);transition:.15s}
+.chip:hover{border-color:var(--blue)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.search{flex:1;min-width:170px;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);outline:none}
+.search:focus,select:focus{border-color:var(--blue)}
+select{padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff}
+.btn{padding:10px 20px;border-radius:12px;font-weight:700;background:var(--indigo);color:#fff;transition:.15s;box-shadow:0 4px 12px rgba(53,39,121,.25)}
+.btn:hover{transform:translateY(-1px);background:#43338f}
+.btn.ghost{background:#fff;color:var(--indigo);border:1.5px solid var(--lilac);box-shadow:none}
+.btn.ghost:hover{background:#f1eefa}
+.btn.sky{background:var(--sky);color:#0e2a3a;box-shadow:0 4px 12px rgba(95,189,223,.35)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;color:var(--slate);cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--indigo);width:17px;height:17px}
+.icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--slate);transition:.15s;flex:none}
+.icon:hover{background:#eceefa;color:var(--indigo)}
+
+/* ---------- Highlights ---------- */
+.hl{position:relative;border-radius:4px;padding:0 2px;cursor:help;font-weight:700}
+.hl.w{background:linear-gradient(transparent 52%,rgba(95,189,223,.6) 52%);color:#14597f}
+.hl.v{background:linear-gradient(transparent 52%,rgba(180,163,211,.85) 52%);color:#43338f}
+.hl::after{display:none;content:attr(data-tr);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);
+  background:var(--ink);color:#fff;font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:8px;white-space:nowrap;z-index:5;pointer-events:none;font-style:normal}
+.hl:hover::after,.hl:focus::after{display:block}
+.show-tr .hl::after,.show-tr .hl:hover::after,.show-tr .hl:focus::after{
+  display:inline;position:static;transform:none;background:none;color:var(--muted);font-size:.7em;font-weight:600;padding:0 0 0 4px;white-space:normal}
+.show-tr .hl::after{content:"(" attr(data-tr) ")"}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);align-items:center}
+.legend .hl{cursor:default}
+.legend .hl::after{display:none!important}
+
+/* ---------- Vocabulary ---------- */
+.vsec h3{margin:22px 0 10px;font-size:1.05rem;color:var(--indigo);display:flex;align-items:center;gap:10px}
+.vsec h3::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--lilac),transparent)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.vitem{display:flex;align-items:center;gap:6px;padding:10px 10px 10px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fbfbfe;transition:.15s}
+.vitem:hover{border-color:var(--sky);transform:translateY(-1px)}
+.vtxt{flex:1;display:flex;flex-direction:column;min-width:0}
+.vtxt b{font-size:1rem}
+.vpt{color:var(--blue);font-weight:600;font-size:.92rem;transition:filter .2s}
+.vitem.known{background:#effaf6;border-color:#bfe9d9}
+.vitem .star{color:#c9cbe0}
+.vitem.known .star{color:#f0a91e}
+.challenge .vpt{filter:blur(6px);cursor:pointer}
+.challenge .vitem.rev .vpt{filter:none}
+.empty{color:var(--muted);text-align:center;padding:30px}
+.count{color:var(--muted);font-size:.85rem;margin-left:auto}
+
+/* ---------- Conversation cards ---------- */
+.deck{display:grid;place-items:center;padding:8px 0}
+.talkcard{width:100%;max-width:780px;background:linear-gradient(160deg,#fff 60%,#f3f0fb);border-radius:26px;border:1.5px solid var(--line);
+  box-shadow:0 18px 40px rgba(53,39,121,.16);padding:34px 34px 28px;position:relative;overflow:visible}
+.talkcard::before{content:"";position:absolute;left:0;top:0;right:0;height:8px;border-radius:26px 26px 0 0;background:linear-gradient(90deg,var(--indigo),var(--blue),var(--sky),var(--lilac))}
+.talkcard.swap{animation:swap .35s}
+@keyframes swap{from{opacity:0;transform:translateX(24px) rotate(1deg)}to{opacity:1;transform:none}}
+.tag{display:inline-block;font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--indigo);background:#ebe7f7;padding:4px 12px;border-radius:999px}
+.q-en{font-size:clamp(1.3rem,3vw,1.85rem);line-height:1.7;margin:18px 0 8px;font-weight:600}
+.q-pt{display:none;color:var(--slate);background:#eef6fb;border-left:4px solid var(--sky);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0}
+.q-pt.on{display:block}
+.follow{display:none;margin-top:12px;padding:12px 16px;border-radius:14px;background:#fff7e8;border:1px dashed #f0c46b;color:#6b4a0b}
+.follow.on{display:block}
+.cardtools{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.cardnav{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+.counter{font-weight:700;color:var(--slate);min-width:70px;text-align:center}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;color:var(--indigo);min-width:48px}
+.timer.low{color:var(--bad)}
+
+/* ---------- Chat ---------- */
+.chatlog{background:linear-gradient(180deg,#f7f8fd,#eef0fa);border-radius:18px;padding:18px;height:min(480px,60vh);overflow-y:auto;border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.bubble{max-width:82%;padding:12px 16px 10px;border-radius:18px;position:relative;animation:fade .3s;box-shadow:0 2px 8px rgba(27,23,64,.06)}
+.bubble.a{align-self:flex-start;background:#fff;border-bottom-left-radius:5px}
+.bubble.b{align-self:flex-end;background:var(--indigo);color:#fff;border-bottom-right-radius:5px}
+.bubble .who{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-bottom:2px}
+.bubble .en{line-height:1.75}
+.bubble .pt{display:none;margin-top:6px;padding-top:6px;border-top:1px dashed currentColor;font-size:.88rem;opacity:.8}
+.show-pt .bubble .pt{display:block}
+.bubble.b .hl.w{background:linear-gradient(transparent 52%,rgba(95,189,223,.55) 52%);color:#bfeaff}
+.bubble.b .hl.v{background:linear-gradient(transparent 52%,rgba(180,163,211,.6) 52%);color:#e6dcff}
+.bubble .say{position:absolute;right:6px;top:4px;width:26px;height:26px;font-size:.8rem;opacity:.6}
+.bubble.hide .en{filter:blur(7px);cursor:pointer;user-select:none}
+.bubble.hide::before{content:"Sua vez! Clique para revelar";position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:.85rem;z-index:2;cursor:pointer;color:var(--indigo)}
+.bubble.b.hide::before{color:#fff}
+.sc{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.sc .chip small{opacity:.7;font-weight:500}
+
+/* ---------- Quiz ---------- */
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;color:var(--slate);flex-wrap:wrap;gap:8px}
+.progress{height:10px;border-radius:99px;background:#e6e8f5;overflow:hidden;margin-bottom:22px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--sky));transition:width .35s}
+.qprompt{font-size:.9rem;color:var(--muted);margin:0}
+.qword{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:800;margin:4px 0 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--indigo)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.opt{padding:14px 18px;text-align:left;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:600;transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--blue);background:#f4f8fe;transform:translateY(-1px)}
+.opt.right{border-color:var(--ok);background:#e9f9f2;color:#0b6b4b}
+.opt.wrong{border-color:var(--bad);background:#fdeef0;color:#a32339;animation:shake .35s}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{margin-top:18px;padding:14px 18px;border-radius:14px;display:none}
+.fb.on{display:block}
+.fb.ok{background:#e9f9f2;color:#0b6b4b}
+.fb.no{background:#fdeef0;color:#a32339}
+.result{text-align:center;padding:10px 0}
+.score{font-size:4rem;font-weight:900;background:linear-gradient(90deg,var(--indigo),var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.miss{text-align:left;max-width:520px;margin:18px auto;display:grid;gap:8px}
+.miss div{padding:8px 14px;border-radius:12px;background:#fdf3f4;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* ---------- Expressions ---------- */
+.eod{background:linear-gradient(120deg,var(--indigo),var(--slate));color:#fff;border-radius:18px;padding:20px 24px;margin-bottom:20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.eod small{text-transform:uppercase;letter-spacing:.12em;opacity:.75;font-weight:700}
+.eod h3{margin:2px 0;font-size:1.6rem;color:var(--sky)}
+.eod p{margin:0;opacity:.92}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.flip{perspective:1000px;height:215px;cursor:pointer;outline:none}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:6px;border:1.5px solid var(--line)}
+.face.front{background:linear-gradient(150deg,#fff,#f1eefa);align-items:center;text-align:center}
+.face.front small{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.face.front h4{margin:0;font-size:1.35rem;color:var(--indigo)}
+.face.front .hint{font-size:.75rem;color:var(--muted)}
+.face.back{background:linear-gradient(150deg,var(--indigo),#26337f);color:#fff;transform:rotateY(180deg);font-size:.9rem}
+.face.back b{color:var(--sky);font-size:1rem}
+.face.back .ex{font-style:italic;margin:4px 0 0}
+.face.back .exp{opacity:.7;font-size:.82rem;margin:0}
+.phr{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.phr h4{margin:0 0 8px;color:var(--indigo)}
+.ph{display:flex;align-items:center;gap:6px;padding:9px 10px 9px 14px;border-radius:12px;background:#f6f7fc;margin-bottom:8px;cursor:pointer}
+.ph div{flex:1}
+.ph span{display:none;color:var(--blue);font-size:.88rem;font-weight:600}
+.ph.on span{display:block}
+
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:0 16px 40px}
+@media(max-width:600px){
+  .talkcard{padding:26px 20px 22px}
+  .bubble{max-width:94%}
+  header{padding-bottom:64px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><div class="mark"><i></i><i></i><i></i><i></i><i></i><i></i></div><b>Workplace Talk</b></div>
+      <div class="xp" id="xpPill">⭐ <span id="xp">0</span> XP</div>
+    </div>
+    <h1>Let's talk <span>workplace</span>!</h1>
+    <p class="sub">Vocabulário com tradução, conversation cards, diálogos, quiz e expressões do dia a dia de trabalho, para praticar inglês em conversa.</p>
+    <div class="industries">
+      <span>Automotive</span><span>Aerospace</span><span>Energy</span><span>Rail</span><span>Naval</span><span>Life Sciences</span><span>Oil &amp; Gas</span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap" id="tabs">
+    <button class="on" data-tab="vocab">📚 Vocabulário</button>
+    <button data-tab="cards">🃏 Conversation Cards</button>
+    <button data-tab="chat">💬 Diálogos</button>
+    <button data-tab="quiz">🎯 Quiz</button>
+    <button data-tab="expr">🗣️ Expressões</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ================= VOCAB ================= -->
+<section class="panel on" id="tab-vocab">
+  <div class="box" id="vocabBox">
+    <h2>Vocabulary!</h2>
+    <p class="lead">Palavras e verbos do mundo do trabalho, com tradução ao lado. Marque a ⭐ nas que você já domina e ouça a pronúncia no 🔊.</p>
+    <div class="bar" id="vChips"></div>
+    <div class="bar">
+      <input class="search" id="vSearch" placeholder="Buscar em inglês ou português…">
+      <label class="toggle"><input type="checkbox" id="vChallenge"> Modo desafio (esconder tradução)</label>
+      <span class="count" id="vCount"></span>
+    </div>
+    <div id="vOut"></div>
+  </div>
+</section>
+
+<!-- ================= CARDS ================= -->
+<section class="panel" id="tab-cards">
+  <div class="box">
+    <h2>Let's Talk!</h2>
+    <p class="lead">Sorteie uma carta e converse. Passe o mouse (ou toque) nos destaques para ver a tradução.</p>
+    <div class="bar" id="cChips"></div>
+    <div class="legend">
+      <span><span class="hl w">vocabulário</span> palavras de workplace</span>
+      <span><span class="hl v">verbo</span> verbos de ação</span>
+    </div>
+    <div class="deck">
+      <div class="talkcard" id="talkcard">
+        <span class="tag" id="cTag"></span>
+        <div class="q-en" id="cEn"></div>
+        <div class="q-pt" id="cPt"></div>
+        <div class="follow" id="cFollow"></div>
+        <div class="cardtools">
+          <button class="btn ghost" id="cBtnPt">🇧🇷 Traduzir pergunta</button>
+          <button class="btn ghost" id="cBtnFollow">➕ Follow-up</button>
+          <button class="icon" id="cSay" title="Ouvir pergunta">🔊</button>
+          <label class="toggle"><input type="checkbox" id="cInline"> Tradução inline dos destaques</label>
+        </div>
+        <div class="cardtools">
+          <button class="btn sky" id="cTimerBtn">⏱ Responder em 60s</button>
+          <span class="timer" id="cTimer">60</span>
+        </div>
+      </div>
+    </div>
+    <div class="cardnav">
+      <button class="btn ghost" id="cPrev">← Anterior</button>
+      <span class="counter" id="cCount"></span>
+      <button class="btn ghost" id="cNext">Próxima →</button>
+      <button class="btn" id="cRand">🎲 Sortear</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHAT ================= -->
+<section class="panel" id="tab-chat">
+  <div class="box">
+    <h2>Conversas de escritório</h2>
+    <p class="lead">Mini-diálogos com situações de engenharia e indústria. Avance fala por fala, ative a tradução ou represente um dos personagens.</p>
+    <div class="sc" id="dChips"></div>
+    <div class="bar">
+      <label class="toggle"><input type="checkbox" id="dPt"> Mostrar tradução</label>
+      <label class="toggle">Eu faço o papel de:
+        <select id="dRole"></select>
+      </label>
+      <div class="legend" style="margin-left:auto">
+        <span><span class="hl w">vocabulário</span></span><span><span class="hl v">verbo</span></span>
+      </div>
+    </div>
+    <div class="chatlog" id="chatLog"></div>
+    <div class="cardnav">
+      <button class="btn" id="dNext">Próxima fala ▶</button>
+      <button class="btn ghost" id="dAll">Mostrar tudo</button>
+      <button class="btn ghost" id="dReset">↺ Recomeçar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="panel" id="tab-quiz">
+  <div class="box">
+    <h2>Quiz: o que significa?</h2>
+    <p class="lead">Adivinhe o significado de cada palavra, verbo ou expressão. Escolha o modo e o tema.</p>
+    <div class="bar">
+      <label class="toggle">Modo:
+        <select id="qMode">
+          <option value="mix">Misto</option>
+          <option value="en2pt">Inglês → Português</option>
+          <option value="pt2en">Português → Inglês</option>
+        </select>
+      </label>
+      <label class="toggle">Tema:
+        <select id="qCat"></select>
+      </label>
+      <label class="toggle">Perguntas:
+        <select id="qN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
+      </label>
+      <button class="btn" id="qStart">Começar</button>
+      <span class="count" id="qBest"></span>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:6px 0 20px">
+    <div id="qArea"><p class="empty">Clique em <b>Começar</b> para jogar 🎯</p></div>
+  </div>
+</section>
+
+<!-- ================= EXPRESSIONS ================= -->
+<section class="panel" id="tab-expr">
+  <div class="box">
+    <h2>Expressões do dia a dia no trabalho</h2>
+    <p class="lead">Clique no cartão para virar e ver o significado e um exemplo.</p>
+    <div class="eod" id="eod"></div>
+    <div class="bar">
+      <input class="search" id="eSearch" placeholder="Buscar expressão…">
+      <button class="btn" id="eTest">🎯 Testar minhas expressões</button>
+    </div>
+    <div class="egrid" id="eGrid"></div>
+  </div>
+  <div class="box">
+    <h2>Frases úteis</h2>
+    <p class="lead">Clique na frase para ver a tradução.</p>
+    <div class="phr" id="phr"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>Paleta inspirada na identidade da Segula Technologies (índigo, azul e ciano). Material de estudo independente.</footer>
+
+<script>
+/* ============ helpers ============ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={
+  get(k,d){try{const v=localStorage.getItem('wt_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('wt_'+k,JSON.stringify(v))}catch(e){}}
+};
+let xp=store.get('xp',0);
+function addXP(n){xp+=n;store.set('xp',xp);$('#xp').textContent=xp;const p=$('#xpPill');p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
+$('#xp').textContent=xp;
+
+function speak(text){
+  if(!('speechSynthesis' in window))return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text.replace(/\[[vw]:([^|\]]+)\|[^\]]+\]/g,'$1'));
+    u.lang='en-US';u.rate=.92;speechSynthesis.speak(u);
+  }catch(e){}
+}
+const HL=/\[(v|w):([^|\]]+)\|([^\]]+)\]/g;
+const hl=s=>s.replace(HL,(m,t,w,tr)=>`<span class="hl ${t}" tabindex="0" data-tr="${tr}">${w}</span>`);
+const plain=s=>s.replace(HL,'$2');
+
+/* ============ data ============ */
+const mk=(cat,arr)=>arr.map(([en,pt])=>({cat,en,pt}));
+const VOCAB=[
+ ...mk('processes',[
+  ['Project management','gestão de projetos'],['Workflow','fluxo de trabalho'],['Delegation','delegação'],['Evaluation','avaliação'],
+  ['Performance review','avaliação de desempenho'],['Strategic planning','planejamento estratégico'],['Quality control','controle de qualidade'],
+  ['Process improvement','melhoria de processos'],['Goal setting','definição de metas'],['Task allocation','alocação de tarefas']]),
+ ...mk('terms',[
+  ['Deadline','prazo final'],['Workload','carga de trabalho'],['Overtime','hora extra'],['Flextime','horário flexível'],['Benefits','benefícios'],
+  ['Salary','salário'],['Compensation','remuneração'],['Promotion','promoção'],['Retirement','aposentadoria'],['Professional development','desenvolvimento profissional']]),
+ ...mk('etiquette',[
+  ['Dress code','código de vestimenta'],['Punctuality','pontualidade'],['Respect','respeito'],['Professionalism','profissionalismo'],
+  ['Confidentiality','confidencialidade'],['Team spirit','espírito de equipe'],['Integrity','integridade'],['Initiative','iniciativa'],
+  ['Accountability','responsabilidade (prestar contas)'],['Collaboration','colaboração']]),
+ ...mk('skills',[
+  ['Leadership','liderança'],['Communication','comunicação'],['Problem-solving','resolução de problemas'],['Time management','gestão de tempo'],
+  ['Teamwork','trabalho em equipe'],['Adaptability','adaptabilidade'],['Critical thinking','pensamento crítico'],['Decision-making','tomada de decisão'],
+  ['Organization','organização'],['Creativity','criatividade']]),
+ ...mk('verbs',[
+  ['To delegate','delegar'],['To entail','envolver, implicar'],['To prioritize','priorizar'],['To negotiate','negociar'],['To handle','lidar com'],
+  ['To meet (a deadline)','cumprir (um prazo)'],['To approach','abordar'],['To improve','melhorar'],['To allocate','alocar, distribuir'],
+  ['To evaluate','avaliar'],['To maintain','manter'],['To manage','gerenciar'],['To achieve','alcançar'],['To ensure','garantir'],
+  ['To adapt','adaptar-se'],['To advance','avançar, progredir'],['To schedule','agendar'],['To track','acompanhar'],['To resolve','resolver'],['To share','compartilhar']])
+];
+const CATS={processes:'Workplace Processes',terms:'Workplace Terms',etiquette:'Workplace Etiquette',skills:'Workplace Skills',verbs:'Action Verbs',expr:'Expressions'};
+const ICON={processes:'⚙️',terms:'🏷️',etiquette:'🤝',skills:'🧠',verbs:'⚡',expr:'🗣️'};
+
+const EXPR=[
+ {en:'Touch base',pt:'Entrar em contato rapidamente; dar um alô',ex:"Let's touch base on Friday.",exPt:'Vamos nos falar rapidinho na sexta.'},
+ {en:'Get the ball rolling',pt:'Dar o pontapé inicial',ex:"Let's get the ball rolling on the new project.",exPt:'Vamos dar o pontapé inicial no novo projeto.'},
+ {en:'On the same page',pt:'Estar alinhado, de acordo',ex:"Before the client call, let's make sure we're on the same page.",exPt:'Antes da ligação com o cliente, vamos garantir que estamos alinhados.'},
+ {en:'In the loop',pt:'Estar por dentro, informado',ex:'Please keep me in the loop.',exPt:'Por favor, me mantenha informado.'},
+ {en:'Keep me posted',pt:'Me mantenha atualizado',ex:'Keep me posted on the test results.',exPt:'Me mantenha atualizado sobre os resultados dos testes.'},
+ {en:'Heads-up',pt:'Aviso antecipado',ex:'Just a quick heads-up: the meeting moved to 3 p.m.',exPt:'Só um aviso: a reunião mudou para as 15h.'},
+ {en:'Ballpark figure',pt:'Valor aproximado; estimativa',ex:'Can you give me a ballpark figure for the budget?',exPt:'Pode me dar uma estimativa do orçamento?'},
+ {en:'Hit the ground running',pt:'Começar já com tudo, sem tempo de adaptação',ex:'She hit the ground running in her new role.',exPt:'Ela começou o novo cargo já com tudo.'},
+ {en:'Wrap up',pt:'Finalizar, concluir',ex:"Let's wrap up this report by noon.",exPt:'Vamos finalizar este relatório até o meio-dia.'},
+ {en:'Circle back',pt:'Retomar o assunto mais tarde',ex:"I'll circle back with you after lunch.",exPt:'Eu retomo isso com você depois do almoço.'},
+ {en:'Take it offline',pt:'Discutir fora da reunião, em particular',ex:"Let's take this offline so we don't waste everyone's time.",exPt:'Vamos conversar sobre isso à parte para não tomar o tempo de todos.'},
+ {en:'Run it by someone',pt:'Consultar alguém, pedir opinião',ex:"I'll run it by my manager first.",exPt:'Vou consultar meu gerente primeiro.'},
+ {en:'Think outside the box',pt:'Pensar fora da caixinha',ex:"We need to think outside the box to solve this.",exPt:'Precisamos pensar fora da caixinha para resolver isso.'},
+ {en:'Go the extra mile',pt:'Fazer um esforço além do esperado',ex:'He always goes the extra mile for our clients.',exPt:'Ele sempre se esforça além do esperado pelos nossos clientes.'},
+ {en:'Back to square one',pt:'Voltar à estaca zero',ex:'The client rejected the design, so it is back to square one.',exPt:'O cliente rejeitou o projeto, então voltamos à estaca zero.'},
+ {en:'Call it a day',pt:'Encerrar o expediente',ex:"We've done enough. Let's call it a day.",exPt:'Já fizemos o suficiente. Vamos encerrar por hoje.'},
+ {en:'Burn the midnight oil',pt:'Trabalhar até tarde, virar a noite',ex:'We burned the midnight oil to finish the prototype.',exPt:'Viramos a noite para terminar o protótipo.'},
+ {en:'The ball is in your court',pt:'A bola está com você; sua vez de agir',ex:"I sent my proposal. Now the ball is in your court.",exPt:'Enviei minha proposta. Agora a bola está com você.'},
+ {en:'Swamped',pt:'Atolado de trabalho',ex:"I'm swamped this week with reports.",exPt:'Estou atolado de relatórios esta semana.'},
+ {en:'Under the weather',pt:'Meio doente, indisposto',ex:"I'm feeling under the weather, so I'll work from home.",exPt:'Estou meio indisposto, então vou trabalhar de casa.'},
+ {en:'Bite the bullet',pt:'Encarar algo difícil, engolir o sapo',ex:"We have to bite the bullet and cut the budget.",exPt:'Temos que encarar a situação e cortar o orçamento.'},
+ {en:'On the back burner',pt:'Em segundo plano, em espera',ex:'The new website is on the back burner for now.',exPt:'O novo site está em espera por enquanto.'},
+ {en:'Cut corners',pt:'Fazer de qualquer jeito para economizar tempo ou dinheiro',ex:'We never cut corners on safety.',exPt:'Nunca fazemos nada de qualquer jeito quando se trata de segurança.'},
+ {en:'Up to speed',pt:'Atualizado, por dentro do assunto',ex:'Let me bring you up to speed on the project.',exPt:'Deixe-me atualizar você sobre o projeto.'},
+ {en:'Rain check',pt:'Adiar para outra ocasião',ex:"Can I take a rain check on today's meeting?",exPt:'Posso remarcar a reunião de hoje?'},
+ {en:'Win-win',pt:'Situação em que todos ganham',ex:'This deal is a win-win for both companies.',exPt:'Este acordo é bom para as duas empresas.'},
+ {en:'Out of the office (OOO)',pt:'Fora do escritório',ex:"I'm out of the office until Monday.",exPt:'Estou fora do escritório até segunda.'}
+];
+const ALL=[...VOCAB,...EXPR.map(e=>({cat:'expr',en:e.en,pt:e.pt,ex:e.ex,exPt:e.exPt}))];
+
+const CARDS=[
+ {tag:'Career',en:"What's your current job title, and what does your daily [w:workflow|fluxo de trabalho] [v:entail|envolver]?",pt:'Qual é o seu cargo atual e o que o seu fluxo de trabalho diário envolve?',follow:'Which part of your day do you enjoy the most?'},
+ {tag:'Office',en:"[v:Describe|Descreva] your ideal office space. Would you prefer a strict [w:dress code|código de vestimenta] or a relaxed one?",pt:'Descreva seu espaço de escritório ideal. Você preferiria um código de vestimenta rígido ou descontraído?',follow:'What would be on your desk?'},
+ {tag:'Teamwork',en:"Can you [v:share|compartilhar] a memorable experience from a recent team-building activity that boosted your [w:team spirit|espírito de equipe]?",pt:'Você pode compartilhar uma experiência marcante de uma atividade recente de integração que fortaleceu o espírito de equipe?',follow:'Would you do it again?'},
+ {tag:'Meetings',en:"How do you usually [v:prepare|preparar] for a presentation or a meeting? Do you arrive early to show [w:punctuality|pontualidade]?",pt:'Como você costuma se preparar para uma apresentação ou reunião? Você chega cedo para mostrar pontualidade?',follow:'What do you do when you feel nervous?'},
+ {tag:'Projects',en:"What's the most challenging report or proposal you've had to work on? How did you [v:meet|cumprir] the [w:deadline|prazo final]?",pt:'Qual foi o relatório ou proposta mais desafiador em que você já trabalhou? Como você cumpriu o prazo?',follow:'What did you learn from it?'},
+ {tag:'Projects',en:"How do you [v:approach|abordar] creating a comprehensive manual for a project? Which steps of [w:quality control|controle de qualidade] do you follow?",pt:'Como você aborda a criação de um manual completo para um projeto? Quais etapas de controle de qualidade você segue?',follow:'Who reviews your work before it is final?'},
+ {tag:'Communication',en:"Do you prefer [v:communicating|comunicar-se] via email, phone, or in person? Which one improves your [w:collaboration|colaboração] the most?",pt:'Você prefere se comunicar por e-mail, telefone ou pessoalmente? Qual deles melhora mais a sua colaboração?',follow:'Why do you think so?'},
+ {tag:'Feedback',en:"How do you [v:handle|lidar com] feedback, both giving and receiving? Do you see it as part of your [w:professional development|desenvolvimento profissional]?",pt:'Como você lida com feedback, tanto ao dar quanto ao receber? Você o vê como parte do seu desenvolvimento profissional?',follow:'What is the best feedback you have ever received?'},
+ {tag:'Skills',en:"Which workplace skills do you think are most crucial to [v:advance|avançar] in your career? Is it [w:leadership|liderança] or [w:creativity|criatividade]?",pt:'Quais habilidades de trabalho você acha mais importantes para avançar na carreira? É liderança ou criatividade?',follow:'Which skill would you like to improve this year?'},
+ {tag:'Skills',en:"Can you share a situation where [w:adaptability|adaptabilidade] was essential? How did you [v:adapt|adaptar-se]?",pt:'Você pode contar uma situação em que a adaptabilidade foi essencial? Como você se adaptou?',follow:'Was it easy or difficult for you?'},
+ {tag:'Productivity',en:"How do you [v:manage|gerenciar] your [w:workload|carga de trabalho] and [v:prioritize|priorizar] tasks? Do you use any [w:time management|gestão de tempo] tricks?",pt:'Como você gerencia sua carga de trabalho e prioriza tarefas? Você usa algum truque de gestão de tempo?',follow:'Do you use an app or a notebook?'},
+ {tag:'Process',en:"Have you ever been involved in a [w:process improvement|melhoria de processos] initiative? What did you [v:improve|melhorar]?",pt:'Você já participou de uma iniciativa de melhoria de processos? O que você melhorou?',follow:'How did the team react to the change?'},
+ {tag:'Work-life',en:"How do you [v:maintain|manter] a work-life balance with tight [w:deadlines|prazos] and a heavy [w:workload|carga de trabalho]? Would [w:flextime|horário flexível] help?",pt:'Como você mantém o equilíbrio entre vida e trabalho com prazos apertados e muita carga de trabalho? O horário flexível ajudaria?',follow:'What do you do to relax after work?'},
+ {tag:'Money',en:"Have you ever [v:negotiated|negociar] your [w:salary|salário] or [w:benefits|benefícios] during your career?",pt:'Você já negociou seu salário ou benefícios durante sua carreira?',follow:'What advice would you give to a colleague?'},
+ {tag:'Etiquette',en:"What do you consider appropriate workplace attire in your industry? How does [w:professionalism|profissionalismo] show in the way people [v:dress|se vestir]?",pt:'O que você considera um traje adequado no seu setor? Como o profissionalismo aparece na forma como as pessoas se vestem?',follow:'Has the dress code changed in recent years?'},
+ {tag:'Conflict',en:"How do you [v:resolve|resolver] conflicts or disagreements in a professional setting? Do you rely on [w:respect|respeito] and [w:communication|comunicação]?",pt:'Como você resolve conflitos ou desentendimentos no ambiente profissional? Você se apoia em respeito e comunicação?',follow:'Tell me about a conflict that ended well.'},
+ {tag:'Leadership',en:"When do you [v:delegate|delegar] tasks, and how do you decide on [w:task allocation|alocação de tarefas]?",pt:'Quando você delega tarefas e como decide a alocação de tarefas?',follow:'Is it hard for you to trust others with your work?'},
+ {tag:'Goals',en:"How do you approach [w:goal setting|definição de metas]? What was the last goal you [v:achieved|alcançou]?",pt:'Como você encara a definição de metas? Qual foi a última meta que você alcançou?',follow:'How did you celebrate?'},
+ {tag:'Growth',en:"What would you need to do to [v:earn|conquistar] a [w:promotion|promoção]? What would your dream [w:retirement|aposentadoria] look like?",pt:'O que você precisaria fazer para conquistar uma promoção? Como seria a aposentadoria dos seus sonhos?',follow:'Where do you see yourself in five years?'},
+ {tag:'Ethics',en:"Why are [w:confidentiality|confidencialidade] and [w:integrity|integridade] important? Tell me about a time you had to [v:take|assumir] [w:accountability|responsabilidade] for a mistake.",pt:'Por que confidencialidade e integridade são importantes? Conte uma vez em que você teve que assumir a responsabilidade por um erro.',follow:'What did you do to fix it?'},
+ {tag:'Performance',en:"How do you feel about a [w:performance review|avaliação de desempenho]? How do you [v:evaluate|avaliar] your own work?",pt:'O que você sente em relação a uma avaliação de desempenho? Como você avalia o seu próprio trabalho?',follow:'What are your biggest strengths?'},
+ {tag:'Strategy',en:"How does your team [v:plan|planejar] long term? Do you take part in [w:strategic planning|planejamento estratégico]?",pt:'Como sua equipe planeja a longo prazo? Você participa do planejamento estratégico?',follow:'What is the next big project in your company?'},
+ {tag:'Initiative',en:"Tell me about a time you [v:took|tomou] the [w:initiative|iniciativa] to solve a problem before anyone asked.",pt:'Conte sobre uma vez em que você tomou a iniciativa de resolver um problema antes que alguém pedisse.',follow:'How did your boss react?'},
+ {tag:'Industry',en:"In engineering (automotive, aerospace, energy, rail), which [w:problem-solving|resolução de problemas] skills are vital to [v:ensure|garantir] safety and quality?",pt:'Na engenharia (automotivo, aeroespacial, energia, ferroviário), quais habilidades de resolução de problemas são vitais para garantir segurança e qualidade?',follow:'Which industry would you like to work in?'},
+ {tag:'Overtime',en:"Do you ever work [w:overtime|hora extra] to [v:meet|cumprir] a [w:deadline|prazo final]? Is it worth it?",pt:'Você já fez hora extra para cumprir um prazo? Vale a pena?',follow:'How do you recover your energy?'}
+];
+
+const DIALOGUES=[
+ {title:'Monday kick-off',ind:'Automotive',who:['Ana','Leo'],lines:[
+  [0,"Good morning, Leo! Did you see the new [w:deadline|prazo final] for the prototype?","Bom dia, Leo! Você viu o novo prazo para o protótipo?"],
+  [1,"I did. It's tight, so I need to [v:review|revisar] my [w:workload|carga de trabalho] first.","Vi. Está apertado, então preciso revisar minha carga de trabalho primeiro."],
+  [0,"No problem. I can [v:take on|assumir] part of it if you [v:delegate|delegar] the testing.","Sem problema. Posso assumir parte se você delegar os testes."],
+  [1,"Great idea. Let's update the [w:task allocation|alocação de tarefas] on the board.","Ótima ideia. Vamos atualizar a alocação de tarefas no quadro."],
+  [0,"Perfect. And please [v:keep|manter] me posted on the [w:quality control|controle de qualidade] results.","Perfeito. E por favor me mantenha informada sobre os resultados do controle de qualidade."],
+  [1,"Will do. I'll send you a quick update by 3 p.m.","Pode deixar. Mando uma atualização rápida até as 15h."]]},
+ {title:'Performance review',ind:'Aerospace',who:['Manager','Engineer'],lines:[
+  [0,"Thanks for coming. Let's start your [w:performance review|avaliação de desempenho].","Obrigado por vir. Vamos começar a sua avaliação de desempenho."],
+  [1,"Sure! I'm a bit nervous, to be honest.","Claro! Estou um pouco nervoso, para ser sincero."],
+  [0,"No need. You [v:exceeded|superou] your goals this quarter, and your [w:teamwork|trabalho em equipe] was outstanding.","Não precisa. Você superou suas metas neste trimestre e seu trabalho em equipe foi excelente."],
+  [1,"Thank you! I'd like to [v:grow|crescer] through more [w:professional development|desenvolvimento profissional].","Obrigado! Eu gostaria de crescer com mais desenvolvimento profissional."],
+  [0,"We can [v:arrange|organizar] a leadership course. Think about your next steps toward a [w:promotion|promoção].","Podemos organizar um curso de liderança. Pense nos seus próximos passos rumo a uma promoção."],
+  [1,"That would be great. Could we also talk about [w:flextime|horário flexível]?","Seria ótimo. Poderíamos também falar sobre horário flexível?"],
+  [0,"Of course. Let's [v:discuss|discutir] it next week.","Claro. Vamos discutir isso na semana que vem."]]},
+ {title:'Behind schedule',ind:'Energy',who:['Sam','Mia'],lines:[
+  [0,"The wind turbine inspection is behind schedule.","A inspeção da turbina eólica está atrasada."],
+  [1,"We may need [w:overtime|hora extra] to [v:catch up|recuperar o atraso].","Podemos precisar de hora extra para recuperar o atraso."],
+  [0,"Let's [v:analyze|analisar] the [w:workflow|fluxo de trabalho] first. Maybe we can [v:streamline|simplificar] it.","Vamos analisar o fluxo de trabalho primeiro. Talvez a gente consiga simplificá-lo."],
+  [1,"Good point. That would be a real [w:process improvement|melhoria de processos].","Bom ponto. Isso seria uma verdadeira melhoria de processos."],
+  [0,"Let's [v:gather|reunir] the team and use our [w:problem-solving|resolução de problemas] skills.","Vamos reunir a equipe e usar nossa habilidade de resolução de problemas."],
+  [1,"Agreed. And let's keep the client in the loop.","Combinado. E vamos manter o cliente informado."]]}
+];
+
+const PHRASES=[
+ {t:'In meetings',a:[["Shall we get started?","Vamos começar?"],["Could you elaborate on that?","Você poderia detalhar isso?"],["I see your point, but…","Entendo seu ponto, mas…"]]},
+ {t:'Asking for help',a:[["Do you have a minute?","Você tem um minutinho?"],["Could you give me a hand with this?","Pode me dar uma mão com isso?"],["I'm stuck on this task.","Estou travado nesta tarefa."]]},
+ {t:'Emails',a:[["I'm writing to follow up on…","Estou escrevendo para dar seguimento a…"],["Please find the report attached.","Segue o relatório em anexo."],["Looking forward to hearing from you.","Aguardo o seu retorno."]]},
+ {t:'Status & deadlines',a:[["We're on track.","Estamos dentro do cronograma."],["We're running behind schedule.","Estamos atrasados."],["I'll have it done by end of day.","Entrego até o fim do dia."]]}
+];
+
+/* ============ tabs ============ */
+function go(tab){
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='tab-'+tab));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.tab)});
+
+/* ============ vocabulary ============ */
+let vCat='all', known=new Set(store.get('known',[]));
+const vChipData=[['all','Todos'],['processes','Processes'],['terms','Terms'],['etiquette','Etiquette'],['skills','Skills'],['verbs','Verbs']];
+$('#vChips').innerHTML=vChipData.map(([k,l])=>`<button class="chip ${k==='all'?'on':''}" data-k="${k}">${l}</button>`).join('');
+$('#vChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;vCat=b.dataset.k;$$('#vChips .chip').forEach(c=>c.classList.toggle('on',c===b));renderVocab()});
+$('#vSearch').addEventListener('input',renderVocab);
+$('#vChallenge').addEventListener('change',e=>$('#vocabBox').classList.toggle('challenge',e.target.checked));
+function renderVocab(){
+  const q=$('#vSearch').value.trim().toLowerCase();
+  const items=VOCAB.filter(i=>(vCat==='all'||i.cat===vCat)&&(!q||i.en.toLowerCase().includes(q)||i.pt.toLowerCase().includes(q)));
+  const cats=[...new Set(items.map(i=>i.cat))];
+  $('#vOut').innerHTML=cats.map(c=>`<div class="vsec"><h3>${ICON[c]} ${CATS[c]}</h3><div class="vgrid">`+
+    items.filter(i=>i.cat===c).map(i=>`<div class="vitem ${known.has(i.en)?'known':''}" data-en="${i.en}">
+      <div class="vtxt"><b>${i.en}</b><span class="vpt">${i.pt}</span></div>
+      <button class="icon" data-say="${i.en}" title="Ouvir" aria-label="Ouvir">🔊</button>
+      <button class="icon star" data-star="${i.en}" title="Já sei" aria-label="Marcar como sabido">★</button></div>`).join('')+`</div></div>`).join('')||'<p class="empty">Nada encontrado.</p>';
+  $('#vCount').textContent=`${known.size} de ${VOCAB.length} dominadas ⭐`;
+}
+$('#vOut').addEventListener('click',e=>{
+  const say=e.target.closest('[data-say]'),star=e.target.closest('[data-star]'),item=e.target.closest('.vitem');
+  if(say){speak(say.dataset.say);return}
+  if(star){const k=star.dataset.star;known.has(k)?known.delete(k):(known.add(k),addXP(1));store.set('known',[...known]);renderVocab();return}
+  if(item&&$('#vocabBox').classList.contains('challenge'))item.classList.toggle('rev');
+});
+renderVocab();
+
+/* ============ conversation cards ============ */
+let cTag='all',cList=[],cIdx=0,cPtOn=false,tInt=null;
+const tags=['all',...new Set(CARDS.map(c=>c.tag))];
+$('#cChips').innerHTML=tags.map(t=>`<button class="chip ${t==='all'?'on':''}" data-k="${t}">${t==='all'?'Todos':t}</button>`).join('');
+$('#cChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cTag=b.dataset.k;$$('#cChips .chip').forEach(c=>c.classList.toggle('on',c===b));cList=CARDS.filter(c=>cTag==='all'||c.tag===cTag);cIdx=0;showCard()});
+function stopTimer(){clearInterval(tInt);tInt=null;$('#cTimer').textContent='60';$('#cTimer').classList.remove('low');$('#cTimerBtn').textContent='⏱ Responder em 60s'}
+function showCard(anim=true){
+  const c=cList[cIdx];stopTimer();
+  $('#cTag').textContent=c.tag;$('#cEn').innerHTML=hl(c.en);$('#cPt').textContent=c.pt;$('#cFollow').textContent='➕ '+c.follow;
+  $('#cPt').classList.toggle('on',cPtOn);$('#cFollow').classList.remove('on');
+  $('#cCount').textContent=`${cIdx+1} / ${cList.length}`;
+  if(anim){const t=$('#talkcard');t.classList.remove('swap');void t.offsetWidth;t.classList.add('swap')}
+}
+function cMove(d){cIdx=(cIdx+d+cList.length)%cList.length;showCard();addXP(1)}
+$('#cNext').onclick=()=>cMove(1);$('#cPrev').onclick=()=>cMove(-1);
+$('#cRand').onclick=()=>{if(cList.length>1){let n;do{n=Math.floor(Math.random()*cList.length)}while(n===cIdx);cIdx=n}showCard();addXP(1)};
+$('#cBtnPt').onclick=()=>{cPtOn=!cPtOn;$('#cPt').classList.toggle('on',cPtOn);$('#cBtnPt').textContent=cPtOn?'🙈 Esconder tradução':'🇧🇷 Traduzir pergunta'};
+$('#cBtnFollow').onclick=()=>$('#cFollow').classList.toggle('on');
+$('#cSay').onclick=()=>speak(cList[cIdx].en);
+$('#cInline').onchange=e=>$('#talkcard').classList.toggle('show-tr',e.target.checked);
+$('#cTimerBtn').onclick=()=>{
+  if(tInt){stopTimer();return}
+  let s=60;$('#cTimerBtn').textContent='⏹ Parar';
+  tInt=setInterval(()=>{s--;$('#cTimer').textContent=s;$('#cTimer').classList.toggle('low',s<=10);
+    if(s<=0){clearInterval(tInt);tInt=null;$('#cTimer').textContent="Time's up!";$('#cTimerBtn').textContent='⏱ Responder em 60s';addXP(5)}},1000);
+};
+document.addEventListener('keydown',e=>{
+  if(!$('#tab-cards').classList.contains('on')||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(e.key==='ArrowRight')cMove(1);if(e.key==='ArrowLeft')cMove(-1);
+});
+cList=[...CARDS];showCard(false);
+
+/* ============ dialogues ============ */
+let dIdx=0,dStep=0;
+$('#dChips').innerHTML=DIALOGUES.map((d,i)=>`<button class="chip ${i===0?'on':''}" data-i="${i}">${d.title} <small>· ${d.ind}</small></button>`).join('');
+$('#dChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;dIdx=+b.dataset.i;$$('#dChips .chip').forEach(c=>c.classList.toggle('on',c===b));buildRoles();resetDialogue()});
+$('#dPt').onchange=e=>$('#tab-chat .box').classList.toggle('show-pt',e.target.checked);
+$('#dRole').onchange=resetDialogue;
+function buildRoles(){
+  const d=DIALOGUES[dIdx];
+  $('#dRole').innerHTML=`<option value="-1">Só ouvindo</option>`+d.who.map((w,i)=>`<option value="${i}">${w}</option>`).join('');
+}
+function resetDialogue(){
+  $('#chatLog').innerHTML='';dStep=0;$('#dNext').disabled=false;nextLine();
+}
+function nextLine(){
+  const d=DIALOGUES[dIdx];if(dStep>=d.lines.length)return;
+  const [who,en,pt]=d.lines[dStep++];
+  const mine=+$('#dRole').value===who;
+  const el=document.createElement('div');
+  el.className=`bubble ${who===0?'a':'b'} ${mine?'hide':''}`;
+  el.innerHTML=`<div class="who">${d.who[who]}</div><div class="en">${hl(en)}</div><div class="pt">${pt}</div><button class="icon say" title="Ouvir">🔊</button>`;
+  el.dataset.say=plain(en);
+  $('#chatLog').appendChild(el);
+  $('#chatLog').scrollTop=$('#chatLog').scrollHeight;
+  if(dStep>=d.lines.length){$('#dNext').disabled=true;addXP(5)}
+}
+$('#chatLog').addEventListener('click',e=>{
+  const b=e.target.closest('.bubble');if(!b)return;
+  if(b.classList.contains('hide')){b.classList.remove('hide');return}
+  if(e.target.closest('.say'))speak(b.dataset.say);
+});
+$('#dNext').onclick=nextLine;
+$('#dAll').onclick=()=>{while(dStep<DIALOGUES[dIdx].lines.length)nextLine()};
+$('#dReset').onclick=resetDialogue;
+buildRoles();resetDialogue();
+
+/* ============ quiz ============ */
+$('#qCat').innerHTML=`<option value="all">Tudo</option>`+Object.keys(CATS).map(k=>`<option value="${k}">${CATS[k]}</option>`).join('');
+const Q={list:[],i:0,score:0,streak:0,miss:[],locked:false};
+const bestStore=()=>store.get('best',0);
+function showBest(){const b=bestStore();$('#qBest').textContent=b?`Melhor: ${b}%`:''}
+showBest();
+function startQuiz(customItems){
+  const mode=$('#qMode').value,cat=$('#qCat').value,n=+$('#qN').value;
+  Q.pool=ALL.filter(x=>cat==='all'||x.cat===cat);
+  const base=customItems||shuffle(Q.pool).slice(0,Math.min(n,Q.pool.length));
+  Q.list=base.map(item=>({item,dir:mode==='mix'?(Math.random()<.5?'en2pt':'pt2en'):mode}));
+  Q.i=0;Q.score=0;Q.streak=0;Q.miss=[];
+  showQ();
+}
+function showQ(){
+  const {item,dir}=Q.list[Q.i];
+  const ask=dir==='en2pt'?item.en:item.pt, ans=dir==='en2pt'?item.pt:item.en;
+  const key=x=>dir==='en2pt'?x.pt:x.en;
+  const pool=Q.pool.length>=4?Q.pool:ALL;
+  const cands=shuffle(pool.filter(x=>x!==item&&key(x)!==ans));
+  const sorted=[...cands.filter(x=>x.cat===item.cat),...cands.filter(x=>x.cat!==item.cat)];
+  const opts=[ans];
+  for(const x of sorted){if(opts.length>=4)break;if(!opts.includes(key(x)))opts.push(key(x))}
+  Q.cur={item,dir,ans};Q.locked=false;
+  const total=Q.list.length;
+  $('#qArea').innerHTML=`
+   <div class="qtop"><span>Pergunta ${Q.i+1} / ${total}</span><span>✅ ${Q.score} · 🔥 ${Q.streak}</span></div>
+   <div class="progress"><i style="width:${(Q.i/total)*100}%"></i></div>
+   <p class="qprompt">${ICON[item.cat]} ${CATS[item.cat]} · ${dir==='en2pt'?'O que significa em português?':'Como se diz em inglês?'}</p>
+   <div class="qword"><span>${ask}</span>${dir==='en2pt'?`<button class="icon" id="qSay" title="Ouvir">🔊</button>`:''}</div>
+   <div class="opts">${shuffle(opts).map(o=>`<button class="opt" data-v="${o.replace(/"/g,'&quot;')}">${o}</button>`).join('')}</div>
+   <div class="fb" id="qFb"></div>
+   <div style="margin-top:16px;display:none" id="qNextWrap"><button class="btn" id="qNext">${Q.i+1<total?'Próxima ▶':'Ver resultado 🏁'}</button></div>`;
+  const s=$('#qSay');if(s)s.onclick=()=>speak(item.en);
+}
+$('#qArea').addEventListener('click',e=>{
+  const o=e.target.closest('.opt');
+  if(o&&!Q.locked){
+    Q.locked=true;
+    const ok=o.dataset.v===Q.cur.ans;
+    $$('#qArea .opt').forEach(b=>{b.disabled=true;if(b.dataset.v===Q.cur.ans)b.classList.add('right')});
+    if(!ok)o.classList.add('wrong');
+    const it=Q.cur.item;
+    if(ok){Q.score++;Q.streak++;addXP(10+(Q.streak>=3?2:0))}else{Q.streak=0;Q.miss.push(it)}
+    const fb=$('#qFb');fb.className='fb on '+(ok?'ok':'no');
+    fb.innerHTML=`<b>${ok?'Correto! 🎉':'Quase! 💡'}</b> <b>${it.en}</b> = ${it.pt}`+(it.ex?`<br><i>“${it.ex}”</i> ${it.exPt?`<small>(${it.exPt})</small>`:''}`:'');
+    $('#qNextWrap').style.display='block';
+    return;
+  }
+  if(e.target.closest('#qNext')){Q.i++;Q.i<Q.list.length?showQ():showResult()}
+});
+function showResult(){
+  const total=Q.list.length,pct=Math.round(Q.score/total*100);
+  if(pct>bestStore())store.set('best',pct);showBest();
+  const msg=pct===100?'Perfeito! Você manda no workplace English! 🏆':pct>=70?'Muito bom! Quase lá! 💪':pct>=40?'Bom começo, continue praticando! 📈':'Revise o vocabulário e tente de novo! 📚';
+  $('#qArea').innerHTML=`<div class="result"><div class="score">${pct}%</div><h3>${Q.score} de ${total} corretas</h3><p>${msg}</p>
+    ${Q.miss.length?`<h4>Para revisar</h4><div class="miss">${Q.miss.map(m=>`<div><b>${m.en}</b><span>${m.pt}</span></div>`).join('')}</div>`:''}
+    <div class="cardnav"><button class="btn" id="qAgain">🔁 Jogar de novo</button>${Q.miss.length?`<button class="btn ghost" id="qErr">Treinar só os erros</button>`:''}</div></div>`;
+  $('#qAgain').onclick=()=>startQuiz();
+  const er=$('#qErr');if(er)er.onclick=()=>startQuiz([...Q.miss]);
+}
+$('#qStart').onclick=()=>startQuiz();
+
+/* ============ expressions ============ */
+function eod(){
+  const d=new Date(),day=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
+  const e=EXPR[day%EXPR.length];
+  $('#eod').innerHTML=`<div style="flex:1;min-width:220px"><small>Expressão do dia</small><h3>${e.en}</h3><p>${e.pt}</p><p style="margin-top:6px;font-style:italic;opacity:.85">“${e.ex}”</p></div><button class="icon" style="color:#fff;background:rgba(255,255,255,.15)" id="eodSay" title="Ouvir">🔊</button>`;
+  $('#eodSay').onclick=()=>speak(e.en.replace(/\s*\(.*\)/,'')+'. '+e.ex);
+}
+eod();
+function renderExpr(){
+  const q=$('#eSearch').value.trim().toLowerCase();
+  const list=EXPR.filter(e=>!q||e.en.toLowerCase().includes(q)||e.pt.toLowerCase().includes(q));
+  $('#eGrid').innerHTML=list.map((e,i)=>`<div class="flip" tabindex="0" data-i="${EXPR.indexOf(e)}"><div class="flip-in">
+    <div class="face front"><small>Expression</small><h4>${e.en}</h4><button class="icon" data-say="1" title="Ouvir">🔊</button><span class="hint">clique para virar</span></div>
+    <div class="face back"><b>${e.pt}</b><p class="ex">“${e.ex}”</p><p class="exp">${e.exPt}</p></div></div></div>`).join('')||'<p class="empty">Nenhuma expressão encontrada.</p>';
+}
+$('#eSearch').addEventListener('input',renderExpr);
+$('#eGrid').addEventListener('click',e=>{
+  const f=e.target.closest('.flip');if(!f)return;
+  if(e.target.closest('[data-say]')){speak(EXPR[+f.dataset.i].en.replace(/\s*\(.*\)/,''));return}
+  f.classList.toggle('on');
+});
+$('#eGrid').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const f=e.target.closest('.flip');if(f){e.preventDefault();f.classList.toggle('on')}}});
+renderExpr();
+$('#eTest').onclick=()=>{$('#qCat').value='expr';go('quiz');startQuiz()};
+$('#phr').innerHTML=PHRASES.map(g=>`<div><h4>${g.t}</h4>`+g.a.map(([en,pt])=>`<div class="ph"><div>${en}<span>${pt}</span></div><button class="icon" data-say="${en.replace(/"/g,'&quot;')}">🔊</button></div>`).join('')+`</div>`).join('');
+$('#phr').addEventListener('click',e=>{
+  const s=e.target.closest('[data-say]');if(s){speak(s.dataset.say);return}
+  const p=e.target.closest('.ph');if(p)p.classList.toggle('on');
+});
+</script>
+</body>
+</html>
